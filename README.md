@@ -1,4 +1,4 @@
-# elph
+<p align="center"><img src="assets/elph-logo.svg" width="160" alt="elph"></p>
 
 elph is a macOS desktop app that keeps VM credentials in a local encrypted vault and opens SSH
 sessions in terminal tabs inside the app, so connecting never asks you for a password or a key

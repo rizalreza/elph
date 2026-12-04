@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 142 76" width="142" height="76" role="img" aria-label="elph">
+  <defs>
+    <linearGradient id="plate" x1="18" y1="14" x2="66" y2="62" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#f0a13a"/>
+      <stop offset="1" stop-color="#d97b2a"/>
+    </linearGradient>
+  </defs>
+  <rect x="0.5" y="0.5" width="141" height="75" rx="14" fill="#14171c" stroke="#2a303a"/>
+  <rect x="18" y="14" width="48" height="48" rx="12" fill="url(#plate)"/>
+  <g transform="translate(18 14) scale(0.75)">
+    <path d="M16 27c0-5.5 3.1-10 7-10s7 4.5 7 10-3.1 10-7 10-7-4.5-7-10z" fill="#17130c" opacity="0.45"/>
+    <path d="M48 27c0-5.5-3.1-10-7-10s-7 4.5-7 10 3.1 10 7 10 7-4.5 7-10z" fill="#17130c" opacity="0.45"/>
+    <path d="M32 12c7.7 0 14 5.8 14 13s-6.3 13-14 13-14-5.8-14-13 6.3-13 14-13z" fill="#17130c"/>
+    <path d="M32 34v14c0 5 3 7 6 7" fill="none" stroke="#17130c" stroke-width="8.5" stroke-linecap="round"/>
+    <path d="M25 35l-9 22 4.5 1.5 8.5-19.5z" fill="#17130c"/>
+    <path d="M39 35l9 22-4.5 1.5-8.5-19.5z" fill="#17130c"/>
+  </g>
+  <text x="78" y="45.5" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif"
+        font-size="22" font-weight="700" letter-spacing="0.4"><tspan fill="#e9ebf0">el</tspan><tspan fill="#f0a13a">ph</tspan></text>
+</svg>
