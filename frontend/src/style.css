@@ -13,6 +13,9 @@
   --teal: #2fbfa4;
   --red: #e5534b;
   --violet: #8a7ff0;
+  /* The sidebar header and the session top bar sit side by side, so they share one height and
+     their bottom borders meet at the same line. */
+  --topbar-height: 48px;
   color-scheme: dark;
 }
 
@@ -84,6 +87,46 @@ label { display: block; color: var(--text-dim); margin: 0 0 4px; font-size: 12px
 .field { margin-bottom: 12px; }
 .row { display: flex; gap: 8px; }
 .error { color: var(--red); }
+
+/* --- error alerts ------------------------------------------------------------------------ */
+
+/* A failure message is the one thing on screen the user must not miss, so it gets its own
+   plate: a red-tinted card with a leading icon, instead of a bare red line that reads as
+   another paragraph. The entrance slides in and shakes once, drawing the eye without being
+   loud enough to feel like a crash dialog. */
+.error-alert {
+  display: flex; align-items: flex-start; gap: 10px;
+  padding: 10px 12px;
+  background: rgba(229, 83, 75, 0.10);
+  border: 1px solid rgba(229, 83, 75, 0.45);
+  border-left: 3px solid var(--red);
+  border-radius: 10px;
+  color: var(--text);
+  font-size: 12px; line-height: 1.45;
+  text-align: left;
+  animation: alert-in 0.18s ease-out, alert-shake 0.34s ease 0.12s;
+}
+/* In the bottom bar the plate stops at a readable width instead of stretching across the whole
+   window, where a single sentence would sit on a very wide red band. */
+.error-bar .error-alert { max-width: 640px; }
+.error-alert .error-icon { flex-shrink: 0; color: var(--red); margin-top: 1px; }
+.error-alert .error-text { flex: 1; word-break: break-word; }
+.error-alert .error-text strong {
+  display: block; color: var(--red); font-weight: 600;
+  font-size: 11px; letter-spacing: 0.6px; text-transform: uppercase;
+  margin-bottom: 2px;
+}
+@keyframes alert-in {
+  from { opacity: 0; transform: translateY(-4px); }
+  to { opacity: 1; transform: none; }
+}
+/* Uses the independent translate property so it does not fight the transform in alert-in. */
+@keyframes alert-shake {
+  0%, 100% { translate: 0; }
+  25% { translate: -3px; }
+  50% { translate: 3px; }
+  75% { translate: -2px; }
+}
 .hint { font-size: 11px; color: var(--text-faint); margin-top: 5px; }
 .secret-picker { display: flex; gap: 8px; align-items: center; }
 .secret-picker input { flex: 1; }
@@ -128,6 +171,7 @@ label { display: block; color: var(--text-dim); margin: 0 0 4px; font-size: 12px
 }
 .unlock h1 { margin: 14px 0 6px; font-size: 19px; }
 .unlock p { margin: 0 0 20px; }
+.unlock-error:not(:empty) { margin-top: 14px; }
 
 /* --- workspace -------------------------------------------------------------------------- */
 
@@ -143,7 +187,9 @@ label { display: block; color: var(--text-dim); margin: 0 0 4px; font-size: 12px
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 12px 14px;
+  box-sizing: border-box;
+  height: var(--topbar-height);
+  padding: 0 14px;
   border-bottom: 1px solid var(--border);
 }
 .sidebar .search { padding: 10px 14px; border-bottom: 1px solid var(--border-soft); }
@@ -174,7 +220,16 @@ label { display: block; color: var(--text-dim); margin: 0 0 4px; font-size: 12px
 .group-head .group-count { margin-left: auto; }
 .vm-group.ungrouped .group-head { color: var(--text-faint); }
 .group-tools { display: flex; gap: 2px; }
-.group-head .group-name { margin-right: 6px; }
+/* The group label is a name, not a section heading, so it uses the same face, weight, size and
+   case as the VM names it holds. */
+.group-head .group-name {
+  margin-right: 6px;
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", sans-serif;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0;
+  text-transform: none;
+}
 button.tiny { padding: 0 6px; font-size: 11px; border-radius: 5px; line-height: 18px; }
 button.tiny.danger { color: var(--red); }
 .section-label { display: flex; align-items: center; justify-content: space-between; }
@@ -235,11 +290,22 @@ button.primary.danger-fill:hover:not(:disabled) { background: #f06a62; border-co
 /* --- sessions --------------------------------------------------------------------------- */
 
 .sessions { flex: 1; display: flex; flex-direction: column; min-width: 0; background: var(--bg); }
+/* Three columns keep the brand at the true centre of the bar no matter how many tabs are open;
+   the tab strip and the action buttons each take the space beside it. */
 .topbar {
-  display: flex; align-items: center; gap: 10px;
-  padding: 8px 12px; border-bottom: 1px solid var(--border);
+  display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 10px;
+  box-sizing: border-box;
+  height: var(--topbar-height);
+  padding: 0 12px; border-bottom: 1px solid var(--border);
   background: var(--bg-panel);
 }
+.topbar .tabbar { min-width: 0; }
+.topbar-brand { justify-self: center; display: flex; align-items: center; pointer-events: none; }
+.topbar-brand .brand { gap: 7px; }
+.topbar-brand .brand .mark { width: 22px; height: 22px; border-radius: 6px; }
+.topbar-brand .brand .elephant { width: 18px; height: 18px; }
+.topbar-brand .brand .name { font-size: 12px; }
+.topbar-right { justify-self: end; display: flex; align-items: center; gap: 10px; }
 .tabbar { display: flex; gap: 4px; overflow-x: auto; flex: 1; }
 .tab {
   display: flex; align-items: center; gap: 7px;
@@ -283,7 +349,7 @@ button.primary.danger-fill:hover:not(:disabled) { background: #f06a62; border-co
 .settings-item-label { font-size: 13px; }
 .settings-item-hint { font-size: 11px; color: var(--text-faint); }
 .drawer-mount { display: contents; }
-.error-bar { display: none; padding: 6px 12px; color: var(--red); border-top: 1px solid var(--border); }
+.error-bar { display: none; padding: 10px 12px; border-top: 1px solid var(--border); background: var(--bg-panel); }
 .terminal-mount { flex: 1; min-height: 0; position: relative; }
 .terminal-host {
   position: absolute; inset: 0;

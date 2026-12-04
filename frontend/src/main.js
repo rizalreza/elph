@@ -58,6 +58,7 @@ const ui = {
   terminalMount: null,
   drawerMount: null,
   errorBar: null,
+  unlockError: null,
 };
 
 // --- helpers -------------------------------------------------------------------------------
@@ -105,6 +106,36 @@ function el(tag, attrs = {}, children = []) {
     if (!('spellcheck' in attrs)) node.setAttribute('spellcheck', 'false');
   }
   return node;
+}
+
+// One warning mark for every error plate, so a failure is recognisable at a glance no matter
+// where it appears.
+const warningIcon = svg('svg', {
+  viewBox: '0 0 16 16', width: '16', height: '16', 'aria-hidden': 'true',
+}, [
+  svg('path', {
+    d: 'M8 1.8 15 14H1z',
+    fill: 'none', stroke: 'currentColor', 'stroke-width': '1.5', 'stroke-linejoin': 'round',
+  }),
+  svg('path', { d: 'M8 6v4', fill: 'none', stroke: 'currentColor', 'stroke-width': '1.7', 'stroke-linecap': 'round' }),
+  svg('circle', { cx: '8', cy: '11.6', r: '0.9', fill: 'currentColor' }),
+]);
+
+function errorAlert(message) {
+  return el('div', { class: 'error-alert', role: 'alert' }, [
+    el('span', { class: 'error-icon' }, [warningIcon.cloneNode(true)]),
+    el('div', { class: 'error-text' }, [
+      el('strong', {}, 'Error'),
+      String(message ?? ''),
+    ]),
+  ]);
+}
+
+// fillAlert swaps the plate's content in place, so a container created once can be reused as
+// messages change; an empty message leaves the container empty rather than showing a stale one.
+function fillAlert(node, message) {
+  if (!node) return;
+  node.replaceChildren(...(message ? [errorAlert(message)] : []));
 }
 
 function svg(tag, attrs = {}, children = []) {
@@ -776,6 +807,7 @@ function buildShell() {
   ui.terminalMount = el('div', { class: 'terminal-mount' });
   ui.drawerMount = el('div', { class: 'drawer-mount' });
   ui.errorBar = el('div', { class: 'error-bar' });
+  fillAlert(ui.errorBar, state.error);
   ui.settings.replaceChildren(buildSettingsMenu());
 
   const search = el('input', {
@@ -795,7 +827,11 @@ function buildShell() {
     ui.footer,
   ]);
 
-  const topbar = el('div', { class: 'topbar' }, [ui.tabbar, ui.actions, ui.settings]);
+  const topbar = el('div', { class: 'topbar' }, [
+    ui.tabbar,
+    el('div', { class: 'topbar-brand' }, [brandMark()]),
+    el('div', { class: 'topbar-right' }, [ui.actions, ui.settings]),
+  ]);
   const sessionBody = el('div', { class: 'session-body' }, [ui.terminalMount, ui.drawerMount]);
   const sessions = el('section', { class: 'sessions' }, [topbar, sessionBody]);
 
@@ -1158,8 +1194,13 @@ function refreshDrawer() {
 
 function setError(message) {
   state.error = message;
-  if (!ui.built) return;
-  ui.errorBar.textContent = message ?? '';
+  if (!ui.built) {
+    // The workspace error bar does not exist before unlock, so the message has to land on the
+    // unlock card instead; without this an unlock failure was recorded but never shown.
+    fillAlert(ui.unlockError, message);
+    return;
+  }
+  fillAlert(ui.errorBar, message);
   ui.errorBar.style.display = message ? 'block' : 'none';
 }
 
@@ -1167,9 +1208,15 @@ function setError(message) {
 
 function renderUnlock() {
   const password = el('input', { type: 'password', placeholder: 'Master password' });
-  const submit = () => unlock(password.value);
+  const submit = () => {
+    // The failure is reported asynchronously; clear the old message so a retry does not show a
+    // stale error while the unlock is still running.
+    fillAlert(ui.unlockError, null);
+    unlock(password.value);
+  };
   password.addEventListener('keydown', (e) => { if (e.key === 'Enter') submit(); });
-  const error = el('div', { class: 'error' }, state.error ?? '');
+  ui.unlockError = el('div', { class: 'unlock-error' });
+  fillAlert(ui.unlockError, state.error);
 
   app.replaceChildren(
     el('div', { class: 'unlock-wrap' }, [
@@ -1183,7 +1230,7 @@ function renderUnlock() {
         el('div', { class: 'row' }, [
           el('button', { class: 'primary', onclick: submit }, state.vaultExists ? 'Unlock' : 'Create'),
         ]),
-        error,
+        ui.unlockError,
       ]),
     ]),
   );
